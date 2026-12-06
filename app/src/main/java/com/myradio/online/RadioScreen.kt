@@ -41,7 +41,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 
 @Composable
 fun Logo(station: Station, modifier: Modifier) {
-    AsyncImage(model = station.logoUrl, contentDescription = null, modifier = modifier
+    AsyncImage(model = station.artworkUri, contentDescription = null, modifier = modifier
         .clip(RoundedCornerShape(9.dp)).background(Color.White), contentScale = ContentScale.Fit,
         placeholder = painterResource(R.drawable.radio), error = painterResource(R.drawable.radio))
 }

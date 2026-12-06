@@ -1,0 +1,4 @@
+<!-- Fallback artwork until the station image is supplied. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/radio" />
+</layer-list>

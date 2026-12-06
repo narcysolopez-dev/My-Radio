@@ -12,7 +12,7 @@ data class Station(
     val subtitle: String,
     val category: String,
     val streamUrl: String,
-    val logoUrl: String
+    val artworkUri: Uri
 ) {
     fun mediaItem() = MediaItem.Builder()
         .setMediaId(id)
@@ -21,7 +21,7 @@ data class Station(
             .setDisplayTitle(name)
             .setArtist(subtitle)
             .setStation(name)
-            .setArtworkUri(Uri.parse(logoUrl))
+            .setArtworkUri(artworkUri)
             .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
             .build())
         .build()
@@ -31,7 +31,12 @@ fun loadStations(context: Context): List<Station> {
     val rows = context.assets.open("radios.json").bufferedReader().use { JSONArray(it.readText()) }
     return List(rows.length()) { i ->
         val row = rows.getJSONObject(i)
-        Station(row.getString("id"), row.getString("name"), row.getString("subtitle"),
-            row.getString("category"), row.getString("streamUrl"), row.getString("logoUrl"))
+        val logo = Uri.parse(row.getString("logoUrl"))
+        val artwork = if (logo.scheme == "drawable") {
+            Uri.Builder().scheme("android.resource").authority(context.packageName)
+                .appendPath("drawable").appendPath(requireNotNull(logo.authority)).build()
+        } else logo
+        Station(row.get("id").toString(), row.getString("name"), row.getString("subtitle"),
+            row.getString("category"), row.getString("streamUrl"), artwork)
     }
 }
