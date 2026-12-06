@@ -77,7 +77,7 @@ fun SettingsScreen(stations: List<Station>, settings: AppSettings, onStartTimer:
                 Icon(Icons.Rounded.Edit, "Cambiar hora", Modifier.size(28.dp))
             }
             Spacer(Modifier.weight(1f))
-            Switch(settings.alarmEnabled, { settings.setAlarmEnabled(it) },
+            Switch(settings.alarmEnabled, { settings.updateAlarmEnabled(it) },
                 colors = SwitchDefaults.colors(checkedTrackColor = Blue))
         }
         Spacer(Modifier.height(16.dp))
@@ -126,7 +126,7 @@ fun SettingsScreen(stations: List<Station>, settings: AppSettings, onStartTimer:
         // 3. Modo del reloj
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Modo del reloj", fontSize = 22.sp, modifier = Modifier.weight(1f))
-            Switch(settings.clockMode, { settings.setClockMode(it) }, colors = SwitchDefaults.colors(checkedTrackColor = Blue))
+            Switch(settings.clockMode, { settings.updateClockMode(it) }, colors = SwitchDefaults.colors(checkedTrackColor = Blue))
         }
         HorizontalDivider(color = palette.card)
 
@@ -142,16 +142,16 @@ fun SettingsScreen(stations: List<Station>, settings: AppSettings, onStartTimer:
 
     when (dialog) {
         SettingsDialog.AlarmStation -> StationDialog(stations, settings.alarmStation,
-            onPick = { settings.setAlarmStation(it); dialog = SettingsDialog.None }, onDismiss = { dialog = SettingsDialog.None })
+            onPick = { settings.updateAlarmStation(it); dialog = SettingsDialog.None }, onDismiss = { dialog = SettingsDialog.None })
         SettingsDialog.TimerStation -> StationDialog(stations, settings.timerStation,
-            onPick = { settings.setTimerStation(it); dialog = SettingsDialog.None }, onDismiss = { dialog = SettingsDialog.None })
+            onPick = { settings.updateTimerStation(it); dialog = SettingsDialog.None }, onDismiss = { dialog = SettingsDialog.None })
         SettingsDialog.Minutes -> AlertDialog(onDismissRequest = { dialog = SettingsDialog.None },
             title = { Text("Tiempo hasta apagar") },
             text = {
                 Column {
                     MinuteOptions.forEach { minutes ->
                         ChoiceRow("$minutes min", settings.timerMinutes == minutes) {
-                            settings.setTimerMinutes(minutes); dialog = SettingsDialog.None
+                            settings.updateTimerMinutes(minutes); dialog = SettingsDialog.None
                         }
                     }
                     ChoiceRow("Personalizado…", settings.timerMinutes !in MinuteOptions) { dialog = SettingsDialog.CustomMinutes }
@@ -170,7 +170,7 @@ fun SettingsScreen(stations: List<Station>, settings: AppSettings, onStartTimer:
                 },
                 confirmButton = {
                     TextButton(enabled = value != null && value in 1..720, onClick = {
-                        settings.setTimerMinutes(value ?: 15); dialog = SettingsDialog.None
+                        settings.updateTimerMinutes(value ?: 15); dialog = SettingsDialog.None
                     }) { Text("Aceptar") }
                 },
                 dismissButton = { TextButton({ dialog = SettingsDialog.None }) { Text("Cancelar") } })
@@ -181,7 +181,7 @@ fun SettingsScreen(stations: List<Station>, settings: AppSettings, onStartTimer:
                 Column {
                     listOf(THEME_NIGHT, THEME_DAY, THEME_AUTO).forEach { option ->
                         ChoiceRow(themeLabel(option), settings.theme == option) {
-                            settings.setTheme(option); dialog = SettingsDialog.None
+                            settings.updateTheme(option); dialog = SettingsDialog.None
                         }
                     }
                 }

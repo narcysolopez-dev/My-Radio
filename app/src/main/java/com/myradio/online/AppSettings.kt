@@ -48,7 +48,7 @@ class AppSettings(context: Context) {
         editor.apply()
     }
 
-    fun setAlarmEnabled(value: Boolean) {
+    fun updateAlarmEnabled(value: Boolean) {
         alarmEnabled = value
         save { putBoolean("alarm_enabled", value) }
         Alarms.schedule(app)
@@ -68,34 +68,34 @@ class AppSettings(context: Context) {
         Alarms.schedule(app)
     }
 
-    fun setAlarmStation(id: String) {
+    fun updateAlarmStation(id: String) {
         alarmStation = id
         save { putString("alarm_station", id) }
     }
 
-    fun setTimerMinutes(minutes: Int) {
+    fun updateTimerMinutes(minutes: Int) {
         timerMinutes = minutes
         save { putInt("timer_minutes", minutes) }
     }
 
-    fun setTimerStation(id: String) {
+    fun updateTimerStation(id: String) {
         timerStation = id
         save { putString("timer_station", id) }
     }
 
-    fun setClockMode(value: Boolean) {
+    fun updateClockMode(value: Boolean) {
         clockMode = value
         save { putBoolean("clock_mode", value) }
     }
 
-    fun setTheme(value: String) {
+    fun updateTheme(value: String) {
         theme = value
         save { putString("theme", value) }
     }
 
     /** Se llama cuando la alarma suena: programa la siguiente o, si era de una sola vez, la apaga. */
     fun onAlarmFired() {
-        if (alarmDays.isEmpty()) setAlarmEnabled(false) else Alarms.schedule(app)
+        if (alarmDays.isEmpty()) updateAlarmEnabled(false) else Alarms.schedule(app)
     }
 }
 
