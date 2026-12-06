@@ -1,17 +1,17 @@
 package com.myradio.online
 
 import android.content.Context
-import android.content.Intent
 import android.media.AudioManager
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeMute
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.*
@@ -80,8 +80,7 @@ fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorit
                 Text(station.subtitle, textAlign = TextAlign.Center, fontSize = 16.sp)
                 Spacer(Modifier.weight(.75f))
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Spacer(Modifier.width(48.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                         Box {
                             IconButton(onClick = { timerMenu = true }) {
                                 Icon(Icons.Rounded.NotificationsNone, "Temporizador de apagado", Modifier.size(30.dp),
@@ -96,11 +95,6 @@ fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorit
                         }
                         RingButton(playing, ready, toggle)
                         StarButton(favorite, star)
-                        IconButton(onClick = {
-                            val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                                .putExtra(Intent.EXTRA_TEXT, "${station.name}\n${station.streamUrl}")
-                            context.startActivity(Intent.createChooser(send, "Compartir emisora"))
-                        }) { Icon(Icons.Rounded.Share, "Compartir emisora") }
                     }
                 }
                 Spacer(Modifier.weight(.55f))
@@ -156,9 +150,13 @@ private fun VolumeSlider() {
         while (!dragging) { volume = audio.getStreamVolume(stream).toFloat(); delay(350) }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = ::toggleMute, enabled = !audio.isVolumeFixed) {
-            Icon(if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeMute,
-                if (muted) "Activar sonido" else "Silenciar", tint = if (muted) Color(0xFFFFD54F) else Color.White)
+        val amber = Color(0xFFFFC107)
+        IconButton(onClick = ::toggleMute, enabled = !audio.isVolumeFixed,
+            modifier = Modifier.size(38.dp)
+                .background(if (muted) amber.copy(alpha = .20f) else Color.White.copy(alpha = .14f), CircleShape)
+                .border(1.dp, if (muted) amber.copy(alpha = .6f) else Color.White.copy(alpha = .25f), CircleShape)) {
+            Icon(if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                if (muted) "Activar sonido" else "Silenciar", Modifier.size(20.dp), tint = if (muted) amber else Color.White)
         }
         Slider(value = volume.coerceIn(0f, maximum.toFloat()), onValueChange = {
             dragging = true
