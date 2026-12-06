@@ -140,7 +140,7 @@ private fun VolumeSlider() {
     LaunchedEffect(dragging) {
         while (!dragging) { volume = audio.getStreamVolume(stream).toFloat(); delay(350) }
     }
-    Row(Modifier.fillMaxWidth().widthIn(max = 260.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Slider(value = volume.coerceIn(0f, maximum.toFloat()), onValueChange = {
             dragging = true
             volume = it
@@ -148,7 +148,7 @@ private fun VolumeSlider() {
             if (PlayerMute.muted.value) PlayerMute.muted.value = false
             if (audio.getStreamVolume(stream) != step) audio.setStreamVolume(stream, step, 0)
         }, onValueChangeFinished = { dragging = false }, valueRange = 0f..maximum.toFloat(),
-            modifier = Modifier.weight(1f).padding(end = 6.dp), enabled = !audio.isVolumeFixed,
+            modifier = Modifier.width(170.dp), enabled = !audio.isVolumeFixed,
             thumb = { Box(Modifier.size(16.dp).background(Color.White, CircleShape)) },
             track = { state ->
                 val span = state.valueRange.endInclusive - state.valueRange.start
@@ -157,6 +157,7 @@ private fun VolumeSlider() {
                     Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(Color.White))
                 }
             })
+        Spacer(Modifier.width(12.dp))
         IconButton(onClick = { PlayerMute.muted.value = !muted }) {
             Icon(if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
                 if (muted) "Activar sonido" else "Silenciar", Modifier.size(26.dp),
