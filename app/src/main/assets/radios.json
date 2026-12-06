@@ -18,29 +18,11 @@
     "category": "Cristiana"
   },
   {
-    "id": "estereo_luz",
-    "name": "Estereo Luz",
-    "subtitle": "Nicaragua · 94.9 FM",
-    "frequency": "94.9 FM",
-    "streamUrl": "https://aguila1.netkairos.com:8070",
-    "logo": "",
-    "category": "Cristiana"
-  },
-  {
     "id": "jesus_rey_de_gloria",
     "name": "Ministerio Pentecostal Jesús Rey de Gloria",
     "subtitle": "Nicaragua · Radio Online",
     "frequency": "Online",
     "streamUrl": "https://stream.zeno.fm/jvtwsjgkunuvv",
-    "logo": "",
-    "category": "Alabanza"
-  },
-  {
-    "id": "radio_adoracion",
-    "name": "Radio Adoración",
-    "subtitle": "Nicaragua · 105.5 FM",
-    "frequency": "105.5 FM",
-    "streamUrl": "https://stream5.305stream.com:6124/;",
     "logo": "",
     "category": "Alabanza"
   },
@@ -59,15 +41,6 @@
     "subtitle": "Nicaragua · Radio Online",
     "frequency": "Online",
     "streamUrl": "https://stream.zeno.fm/4e35uywxcfhvv",
-    "logo": "",
-    "category": "Nicaragua"
-  },
-  {
-    "id": "radio_cristo_viene",
-    "name": "Radio Cristo Viene",
-    "subtitle": "Nicaragua · Radio Online",
-    "frequency": "Online",
-    "streamUrl": "https://stream.zeno.fm/utw0448nzhhvv",
     "logo": "",
     "category": "Nicaragua"
   },
@@ -169,15 +142,6 @@
     "streamUrl": "https://cp12.serverse.com/proxy/vozcristiana?mp=/stream",
     "logo": "",
     "category": "Nicaragua"
-  },
-  {
-    "id": "renovacion_radio",
-    "name": "Renovación Radio",
-    "subtitle": "Nicaragua · 98.9 FM",
-    "frequency": "98.9 FM",
-    "streamUrl": "https://stream.zeno.fm/flslzte2gxfuv",
-    "logo": "",
-    "category": "Juvenil"
   },
   {
     "id": "stereo_cristiana_online",
