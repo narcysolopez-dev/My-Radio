@@ -127,6 +127,7 @@ private fun RingButton(playing: Boolean, ready: Boolean, toggle: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VolumeSlider() {
     val context = LocalContext.current
