@@ -23,8 +23,11 @@ data class Station(
             .setDisplayTitle(name)
             .setArtist(subtitle)
             .setStation(name)
-            .setArtworkUri(artworkUri ?: LogoRepository.cached(id)?.let { Uri.parse(it) })
             .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+            .apply {
+                if (artworkUri != null) setArtworkUri(artworkUri)
+                else LogoPack.bytes(id)?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) }
+            }
             .build())
         .build()
 }

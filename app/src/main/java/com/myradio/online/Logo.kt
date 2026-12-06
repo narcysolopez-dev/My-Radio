@@ -1,12 +1,13 @@
 package com.myradio.online
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,12 +19,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/** Logo local/definido en radios.json o, si no hay, el favicon de Radio Browser; null si no existe ninguno. */
+/** Logo local de radios.json (drawable) o el del paquete offline stations_pack.dat; null si no hay ninguno. */
 @Composable
 fun rememberLogoModel(station: Station): Any? {
-    val cache by LogoRepository.urls.collectAsState()
-    return station.artworkUri ?: cache[station.id]?.takeIf { it.isNotBlank() }
+    val packed by produceState<Bitmap?>(LogoPack.cachedBitmap(station.id), station.id) {
+        if (value == null && station.artworkUri == null) {
+            value = withContext(Dispatchers.Default) { LogoPack.bitmap(station.id) }
+        }
+    }
+    return station.artworkUri ?: packed
 }
 
 @Composable
