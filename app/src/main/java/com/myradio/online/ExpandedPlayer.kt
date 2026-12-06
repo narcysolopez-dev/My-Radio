@@ -5,8 +5,6 @@ import android.media.AudioManager
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -150,14 +148,6 @@ private fun VolumeSlider() {
         while (!dragging) { volume = audio.getStreamVolume(stream).toFloat(); delay(350) }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        val amber = Color(0xFFFFC107)
-        IconButton(onClick = ::toggleMute, enabled = !audio.isVolumeFixed,
-            modifier = Modifier.size(38.dp)
-                .background(if (muted) amber.copy(alpha = .20f) else Color.White.copy(alpha = .14f), CircleShape)
-                .border(1.dp, if (muted) amber.copy(alpha = .6f) else Color.White.copy(alpha = .25f), CircleShape)) {
-            Icon(if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                if (muted) "Activar sonido" else "Silenciar", Modifier.size(20.dp), tint = if (muted) amber else Color.White)
-        }
         Slider(value = volume.coerceIn(0f, maximum.toFloat()), onValueChange = {
             dragging = true
             volume = it
@@ -165,11 +155,13 @@ private fun VolumeSlider() {
             if (step > 0) previousVolume = step
             if (audio.getStreamVolume(stream) != step) audio.setStreamVolume(stream, step, 0)
         }, onValueChangeFinished = { dragging = false }, valueRange = 0f..maximum.toFloat(),
-            modifier = Modifier.weight(1f).padding(horizontal = 10.dp), enabled = !audio.isVolumeFixed,
+            modifier = Modifier.weight(1f).padding(end = 6.dp), enabled = !audio.isVolumeFixed,
             colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
                 inactiveTrackColor = Color.White.copy(alpha = .28f)))
-        IconButton(onClick = { if (muted) unmute() }, enabled = !audio.isVolumeFixed) {
-            Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Restaurar volumen")
+        IconButton(onClick = ::toggleMute, enabled = !audio.isVolumeFixed) {
+            Icon(if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                if (muted) "Activar sonido" else "Silenciar", Modifier.size(26.dp),
+                tint = if (muted) Color(0xFFF44336) else Color(0xFF4CAF50))
         }
     }
 }

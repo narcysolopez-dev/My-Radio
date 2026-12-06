@@ -11,8 +11,8 @@ android {
         applicationId = "com.myradio.online"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.5"
+        versionCode = 6
+        versionName = "1.6"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
