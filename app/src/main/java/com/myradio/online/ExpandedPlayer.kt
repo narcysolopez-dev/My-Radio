@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeMute
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -24,11 +25,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
@@ -66,11 +65,10 @@ fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorit
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).height(height).padding(horizontal = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(onClick = close) { Icon(Icons.Rounded.Close, "Minimizar", Modifier.size(30.dp)) }
-                val clockSize = (width.value * .143f).coerceIn(40f, 72f)
-                Text(clock, fontSize = (if (highlightClock) clockSize else clockSize * .6f).sp, maxLines = 1,
-                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                    color = if (highlightClock) Color.White else Color.White.copy(alpha = .65f),
-                    style = if (highlightClock) TextStyle(shadow = Shadow(Blue, blurRadius = 28f)) else TextStyle.Default)
+                if (highlightClock) {
+                    Text(clock, fontSize = 48.sp, maxLines = 1, fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center, color = Color.White)
+                }
                 Spacer(Modifier.weight(1f))
                 Logo(station, Modifier.size(minOf(width * .57f, height * .30f, 320.dp))
                     .shadow(15.dp, RoundedCornerShape(10.dp)))
@@ -143,20 +141,37 @@ private fun VolumeSlider() {
     val maximum = audio.getStreamMaxVolume(stream).coerceAtLeast(1)
     var volume by remember { mutableFloatStateOf(audio.getStreamVolume(stream).toFloat()) }
     var dragging by remember { mutableStateOf(false) }
+    var previousVolume by remember { mutableIntStateOf(0) }
+    val muted = volume.roundToInt() == 0
+    fun applyVolume(level: Int) {
+        val step = level.coerceIn(0, maximum)
+        audio.setStreamVolume(stream, step, 0)
+        volume = step.toFloat()
+    }
+    fun unmute() = applyVolume(if (previousVolume > 0) previousVolume else (maximum / 2).coerceAtLeast(1))
+    fun toggleMute() {
+        if (muted) unmute() else { previousVolume = volume.roundToInt(); applyVolume(0) }
+    }
     LaunchedEffect(dragging) {
         while (!dragging) { volume = audio.getStreamVolume(stream).toFloat(); delay(350) }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.AutoMirrored.Rounded.VolumeMute, "Volumen mínimo")
+        IconButton(onClick = ::toggleMute, enabled = !audio.isVolumeFixed) {
+            Icon(if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeMute,
+                if (muted) "Activar sonido" else "Silenciar", tint = if (muted) Color(0xFFFFD54F) else Color.White)
+        }
         Slider(value = volume.coerceIn(0f, maximum.toFloat()), onValueChange = {
             dragging = true
             volume = it
             val step = it.roundToInt()
+            if (step > 0) previousVolume = step
             if (audio.getStreamVolume(stream) != step) audio.setStreamVolume(stream, step, 0)
         }, onValueChangeFinished = { dragging = false }, valueRange = 0f..maximum.toFloat(),
             modifier = Modifier.weight(1f).padding(horizontal = 10.dp), enabled = !audio.isVolumeFixed,
             colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
                 inactiveTrackColor = Color.White.copy(alpha = .28f)))
-        Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Volumen máximo")
+        IconButton(onClick = { if (muted) unmute() }, enabled = !audio.isVolumeFixed) {
+            Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Restaurar volumen")
+        }
     }
 }
