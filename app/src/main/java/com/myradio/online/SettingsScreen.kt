@@ -64,31 +64,31 @@ fun SettingsScreen(stations: List<Station>, settings: AppSettings, onStartTimer:
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
 
-    Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 14.dp)) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
         // 1. Ajustes de alarma
         SectionTitle("Ajustes de alarma")
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.clip(RoundedCornerShape(6.dp)).background(palette.chip).clickable {
                 TimePickerDialog(context, { _, hour, minute -> settings.setAlarmTime(hour, minute) },
                     settings.alarmHour, settings.alarmMinute, false).show()
-            }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(formatAlarmTime(settings.alarmHour, settings.alarmMinute), fontSize = 40.sp)
+            }.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(formatAlarmTime(settings.alarmHour, settings.alarmMinute), fontSize = 22.sp)
                 Spacer(Modifier.width(8.dp))
-                Icon(Icons.Rounded.Edit, "Cambiar hora", Modifier.size(28.dp))
+                Icon(Icons.Rounded.Edit, "Cambiar hora", Modifier.size(20.dp))
             }
             Spacer(Modifier.weight(1f))
             Switch(settings.alarmEnabled, { settings.updateAlarmEnabled(it) },
                 colors = SwitchDefaults.colors(checkedTrackColor = Blue))
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DayLabels.forEachIndexed { index, label ->
                 val day = index + Calendar.SUNDAY
                 val active = day in settings.alarmDays
-                Box(Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(4.dp))
+                Box(Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(4.dp))
                     .background(if (active) Blue else palette.chip).clickable { settings.toggleAlarmDay(day) },
                     contentAlignment = Alignment.Center) {
-                    Text(label, fontSize = 19.sp, color = if (active) Color.White else palette.text)
+                    Text(label, fontSize = 15.sp, color = if (active) Color.White else palette.text)
                 }
             }
         }
@@ -97,41 +97,41 @@ fun SettingsScreen(stations: List<Station>, settings: AppSettings, onStartTimer:
         HorizontalDivider(color = palette.card)
 
         // 2. Tiempo hasta apagar
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(8.dp))
         SectionTitle("Tiempo hasta apagar")
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.clip(RoundedCornerShape(6.dp)).background(Blue)
                 .clickable(enabled = !running) { dialog = SettingsDialog.Minutes }
-                .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (running) {
                     val seconds = (remaining + 999) / 1000
-                    Text("%d:%02d".format(seconds / 60, seconds % 60), fontSize = 40.sp, color = Color.White)
+                    Text("%d:%02d".format(seconds / 60, seconds % 60), fontSize = 22.sp, color = Color.White)
                 } else {
-                    Text("${settings.timerMinutes}m", fontSize = 40.sp, color = Color.White)
+                    Text("${settings.timerMinutes}m", fontSize = 22.sp, color = Color.White)
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Rounded.Edit, "Cambiar minutos", Modifier.size(28.dp), tint = Color.White)
+                    Icon(Icons.Rounded.Edit, "Cambiar minutos", Modifier.size(20.dp), tint = Color.White)
                 }
             }
             Spacer(Modifier.weight(1f))
-            Box(Modifier.size(76.dp, 70.dp).background(Blue).clickable {
+            Box(Modifier.size(64.dp, 48.dp).background(Blue).clickable {
                 if (running) SleepTimer.setMinutes(0) else onStartTimer(settings.timerMinutes)
             }, contentAlignment = Alignment.Center) {
                 Icon(if (running) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                    if (running) "Detener temporizador" else "Iniciar temporizador", Modifier.size(56.dp), tint = Color.White)
+                    if (running) "Detener temporizador" else "Iniciar temporizador", Modifier.size(34.dp), tint = Color.White)
             }
         }
         SettingRow("Seleccionar emisora", stationName(settings.timerStation)) { dialog = SettingsDialog.TimerStation }
         HorizontalDivider(color = palette.card)
 
         // 3. Modo del reloj
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Modo del reloj", fontSize = 22.sp, modifier = Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Modo del reloj", fontSize = 15.sp, modifier = Modifier.weight(1f))
             Switch(settings.clockMode, { settings.updateClockMode(it) }, colors = SwitchDefaults.colors(checkedTrackColor = Blue))
         }
         HorizontalDivider(color = palette.card)
 
         // 4. Ajustes de inicio
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(8.dp))
         SectionTitle("Ajustes de inicio")
         SettingRow("Modo interfaz", themeLabel(settings.theme)) { dialog = SettingsDialog.Theme }
         HorizontalDivider(color = palette.card)
@@ -193,14 +193,14 @@ fun SettingsScreen(stations: List<Station>, settings: AppSettings, onStartTimer:
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 14.dp))
+    Text(text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
 }
 
 @Composable
 private fun SettingRow(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 18.dp)) {
-        Text(title, fontSize = 22.sp)
-        Text(subtitle, fontSize = 18.sp, color = LocalPalette.current.secondary)
+    Column(modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 11.dp)) {
+        Text(title, fontSize = 15.sp)
+        Text(subtitle, fontSize = 12.5.sp, color = LocalPalette.current.secondary)
     }
 }
 

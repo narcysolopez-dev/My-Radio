@@ -133,7 +133,7 @@ fun RadioScreen(stations: List<Station>, station: Station, playing: Boolean, met
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.size(44.dp, 31.dp).background(if (active) Coral else palette.panel, RoundedCornerShape(9.dp)),
                         contentAlignment = Alignment.Center) { Icon(item.icon, null, tint = if (active) Color.White else palette.secondary) }
-                    Text(item.label, color = if (active) Coral else palette.secondary, fontSize = 12.sp)
+                    Text(item.label, color = if (active) Coral else palette.secondary, fontSize = 11.sp)
                 }
             }
         }
@@ -153,8 +153,8 @@ private fun MiniPlayer(station: Station, metadata: String, playing: Boolean, fav
             .padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
             Logo(station, Modifier.size(68.dp))
             Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
-                Text(station.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(metadata.ifBlank { station.subtitle }, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(station.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(metadata.ifBlank { station.subtitle }, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = toggle, enabled = ready, modifier = Modifier.size(54.dp).background(Color.White, CircleShape)) {
                 Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) "Pausar" else "Reproducir",
