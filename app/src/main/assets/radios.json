@@ -1,11 +1,11 @@
 [
   {
     "id": "livestream_sd",
-    "name": "LiveStream S.D",
+    "name": "LiveStream",
     "subtitle": "San Dionisio, Matagalpa - Radio Online",
     "frequency": "Online",
     "streamUrl": "https://usa3.fastcast4u.com/proxy/lopeznarcy/stream",
-    "logo": "drawable://logo_livestream",
+    "logo": "",
     "category": "Cristiana"
   },
   {
