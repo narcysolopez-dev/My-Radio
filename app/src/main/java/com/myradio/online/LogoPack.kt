@@ -3,8 +3,12 @@ package com.myradio.online
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.util.LruCache
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Logos de las emisoras empaquetados y ofuscados en assets/stations_pack.dat.
@@ -19,7 +23,8 @@ object LogoPack {
 
     private var appContext: Context? = null
     @Volatile private var index: Map<String, ByteArray>? = null
-    private val bitmaps = LruCache<String, Bitmap>(32)
+    /** Logos ya decodificados: una vez en el mapa se devuelven al instante, sin releer ni descifrar nada. */
+    private val bitmaps = ConcurrentHashMap<String, Bitmap>()
 
     /** Debe llamarse una vez al iniciar; también borra las cachés de logos de versiones anteriores. */
     fun init(context: Context) {
@@ -28,19 +33,26 @@ object LogoPack {
         val prefs = app.getSharedPreferences("radio", Context.MODE_PRIVATE)
         val stale = prefs.all.keys.filter { it.startsWith("logo_cache_") || it.startsWith("logo_v2_") }
         if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach { remove(it) } }.apply()
+        preload()
+    }
+
+    /** Lee el paquete y decodifica todos los logos en segundo plano para que la UI nunca espere. */
+    private fun preload() {
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            load().keys.forEach { bitmap(it) }
+        }
     }
 
     /** Imagen WebP (descifrada) de la emisora [id], o null si no tiene logo empaquetado. */
     fun bytes(id: String): ByteArray? = load()[id]
 
-    fun cachedBitmap(id: String): Bitmap? = bitmaps.get(id)
+    fun cachedBitmap(id: String): Bitmap? = bitmaps[id]
 
     fun bitmap(id: String): Bitmap? {
-        bitmaps.get(id)?.let { return it }
+        bitmaps[id]?.let { return it }
         val data = bytes(id) ?: return null
         val decoded = BitmapFactory.decodeByteArray(data, 0, data.size) ?: return null
-        bitmaps.put(id, decoded)
-        return decoded
+        return bitmaps.putIfAbsent(id, decoded) ?: decoded
     }
 
     private fun load(): Map<String, ByteArray> {

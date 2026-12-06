@@ -1,50 +1,53 @@
 package com.myradio.online
 
-import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
-/** Logo local de radios.json (drawable) o el del paquete offline stations_pack.dat; null si no hay ninguno. */
+/**
+ * Logo local de radios.json (drawable) o el del paquete offline; null si no hay ninguno.
+ * Es síncrono y va ligado a station.id, así que cambia en el mismo frame que el nombre de la emisora.
+ */
 @Composable
-fun rememberLogoModel(station: Station): Any? {
-    val packed by produceState<Bitmap?>(LogoPack.cachedBitmap(station.id), station.id) {
-        if (value == null && station.artworkUri == null) {
-            value = withContext(Dispatchers.Default) { LogoPack.bitmap(station.id) }
-        }
-    }
-    return station.artworkUri ?: packed
-}
+fun rememberLogoModel(station: Station): Any? =
+    remember(station.id) { station.artworkUri ?: LogoPack.bitmap(station.id) }
 
 @Composable
 fun Logo(station: Station, modifier: Modifier) {
-    val model = rememberLogoModel(station)
-    val shape = RoundedCornerShape(9.dp)
-    if (model == null) {
-        LogoAvatar(station, modifier.clip(shape))
-        return
+    key(station.id) {
+        val shape = RoundedCornerShape(9.dp)
+        val bitmap = remember { if (station.artworkUri == null) LogoPack.bitmap(station.id) else null }
+        val local = station.artworkUri
+        when {
+            bitmap != null -> {
+                val image = remember(bitmap) { bitmap.asImageBitmap() }
+                Image(image, contentDescription = null, modifier = modifier.clip(shape).background(Color.White),
+                    contentScale = ContentScale.Fit)
+            }
+            local != null -> SubcomposeAsyncImage(model = local, contentDescription = null,
+                modifier = modifier.clip(shape).background(Color.White), contentScale = ContentScale.Fit,
+                loading = { LogoAvatar(station, Modifier.fillMaxSize()) },
+                error = { LogoAvatar(station, Modifier.fillMaxSize()) })
+            else -> LogoAvatar(station, modifier.clip(shape))
+        }
     }
-    SubcomposeAsyncImage(model = model, contentDescription = null,
-        modifier = modifier.clip(shape).background(Color.White), contentScale = ContentScale.Fit,
-        loading = { LogoAvatar(station, Modifier.fillMaxSize()) },
-        error = { LogoAvatar(station, Modifier.fillMaxSize()) })
 }
 
 /** Avatar por defecto: degradado azul oscuro con las iniciales de la emisora. */

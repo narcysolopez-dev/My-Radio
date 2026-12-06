@@ -57,7 +57,9 @@ fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorit
     Box(Modifier.fillMaxSize().background(Color(0xFF202128))) {
         val logoModel = rememberLogoModel(station)
         val backdrop = remember(logoModel) { ImageRequest.Builder(context).data(logoModel).size(10, 10).build() }
-        AsyncImage(backdrop, null, Modifier.fillMaxSize().blur(48.dp), contentScale = ContentScale.Crop)
+        key(station.id) {
+            AsyncImage(backdrop, null, Modifier.fillMaxSize().blur(48.dp), contentScale = ContentScale.Crop)
+        }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .45f),
             Color(0xFF151722).copy(alpha = .66f), Color(0xFF181825).copy(alpha = .78f)))))
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
