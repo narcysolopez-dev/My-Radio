@@ -37,13 +37,6 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 }
 
 @Composable
-fun Logo(station: Station, modifier: Modifier) {
-    AsyncImage(model = station.artworkUri, contentDescription = null, modifier = modifier
-        .clip(RoundedCornerShape(9.dp)).background(Color.White), contentScale = ContentScale.Fit,
-        placeholder = painterResource(R.drawable.radio), error = painterResource(R.drawable.radio))
-}
-
-@Composable
 fun RadioScreen(stations: List<Station>, station: Station, playing: Boolean, metadata: String,
                 ready: Boolean, favorites: Set<String>, settings: AppSettings, onFavorite: (String) -> Unit,
                 onStation: (Station) -> Unit, onToggle: () -> Unit, onStartTimer: (Int) -> Unit) {

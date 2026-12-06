@@ -11,8 +11,10 @@ data class Station(
     val name: String,
     val subtitle: String,
     val category: String,
+    val frequency: String,
     val streamUrl: String,
-    val artworkUri: Uri
+    /** Logo local o remoto definido en radios.json; null si hay que buscarlo en Radio Browser. */
+    val artworkUri: Uri?
 ) {
     fun mediaItem() = MediaItem.Builder()
         .setMediaId(id)
@@ -21,7 +23,7 @@ data class Station(
             .setDisplayTitle(name)
             .setArtist(subtitle)
             .setStation(name)
-            .setArtworkUri(artworkUri)
+            .setArtworkUri(artworkUri ?: LogoRepository.cached(id)?.let { Uri.parse(it) })
             .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
             .build())
         .build()
@@ -31,12 +33,14 @@ fun loadStations(context: Context): List<Station> {
     val rows = context.assets.open("radios.json").bufferedReader().use { JSONArray(it.readText()) }
     return List(rows.length()) { i ->
         val row = rows.getJSONObject(i)
-        val logo = Uri.parse(row.getString("logoUrl"))
-        val artwork = if (logo.scheme == "drawable") {
-            Uri.Builder().scheme("android.resource").authority(context.packageName)
-                .appendPath("drawable").appendPath(requireNotNull(logo.authority)).build()
-        } else logo
-        Station(row.get("id").toString(), row.getString("name"), row.getString("subtitle"),
-            row.getString("category"), row.getString("streamUrl"), artwork)
+        val logo = row.optString("logo", row.optString("logoUrl", "")).trim()
+        val artwork = when {
+            logo.isEmpty() -> null
+            logo.startsWith("drawable://") -> Uri.Builder().scheme("android.resource").authority(context.packageName)
+                .appendPath("drawable").appendPath(logo.removePrefix("drawable://")).build()
+            else -> Uri.parse(logo)
+        }
+        Station(row.get("id").toString(), row.getString("name"), row.optString("subtitle", ""),
+            row.optString("category", ""), row.optString("frequency", ""), row.getString("streamUrl"), artwork)
     }
 }

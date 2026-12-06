@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         volumeControlStream = AudioManager.STREAM_MUSIC
         stations = loadStations(this)
+        LogoRepository.start(this, stations)
         settings = AppSettings(this)
         val prefs = getSharedPreferences("radio", MODE_PRIVATE)
         current = stations.indexOfFirst { it.id == prefs.getString("station", "") }.coerceAtLeast(0)
