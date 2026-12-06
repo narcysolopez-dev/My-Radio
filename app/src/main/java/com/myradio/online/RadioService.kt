@@ -21,6 +21,11 @@ object SleepTimer {
     }
 }
 
+// Silencio independiente del volumen del sistema: actúa sobre el volumen del reproductor.
+object PlayerMute {
+    val muted = MutableStateFlow(false)
+}
+
 @androidx.annotation.OptIn(UnstableApi::class)
 class RadioService : MediaSessionService() {
     private lateinit var session: MediaSession
@@ -37,6 +42,9 @@ class RadioService : MediaSessionService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         session = MediaSession.Builder(this, player).setSessionActivity(openApp).build()
         scope.launch {
+            PlayerMute.muted.collect { player.volume = if (it) 0f else 1f }
+        }
+        scope.launch {
             SleepTimer.deadline.collectLatest { end ->
                 if (end > 0) {
                     delay((end - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
@@ -52,6 +60,7 @@ class RadioService : MediaSessionService() {
     override fun onDestroy() {
         scope.cancel()
         SleepTimer.setMinutes(0)
+        PlayerMute.muted.value = false
         session.player.release()
         session.release()
         super.onDestroy()

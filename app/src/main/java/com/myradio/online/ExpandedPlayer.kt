@@ -5,6 +5,8 @@ import android.media.AudioManager
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -133,32 +135,28 @@ private fun VolumeSlider() {
     val maximum = audio.getStreamMaxVolume(stream).coerceAtLeast(1)
     var volume by remember { mutableFloatStateOf(audio.getStreamVolume(stream).toFloat()) }
     var dragging by remember { mutableStateOf(false) }
-    var previousVolume by remember { mutableIntStateOf(0) }
-    val muted = volume.roundToInt() == 0
-    fun applyVolume(level: Int) {
-        val step = level.coerceIn(0, maximum)
-        audio.setStreamVolume(stream, step, 0)
-        volume = step.toFloat()
-    }
-    fun unmute() = applyVolume(if (previousVolume > 0) previousVolume else (maximum / 2).coerceAtLeast(1))
-    fun toggleMute() {
-        if (muted) unmute() else { previousVolume = volume.roundToInt(); applyVolume(0) }
-    }
+    val muted by PlayerMute.muted.collectAsState()
     LaunchedEffect(dragging) {
         while (!dragging) { volume = audio.getStreamVolume(stream).toFloat(); delay(350) }
     }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().widthIn(max = 260.dp), verticalAlignment = Alignment.CenterVertically) {
         Slider(value = volume.coerceIn(0f, maximum.toFloat()), onValueChange = {
             dragging = true
             volume = it
             val step = it.roundToInt()
-            if (step > 0) previousVolume = step
+            if (PlayerMute.muted.value) PlayerMute.muted.value = false
             if (audio.getStreamVolume(stream) != step) audio.setStreamVolume(stream, step, 0)
         }, onValueChangeFinished = { dragging = false }, valueRange = 0f..maximum.toFloat(),
             modifier = Modifier.weight(1f).padding(end = 6.dp), enabled = !audio.isVolumeFixed,
-            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
-                inactiveTrackColor = Color.White.copy(alpha = .28f)))
-        IconButton(onClick = ::toggleMute, enabled = !audio.isVolumeFixed) {
+            thumb = { Box(Modifier.size(16.dp).background(Color.White, CircleShape)) },
+            track = { state ->
+                val span = state.valueRange.endInclusive - state.valueRange.start
+                val fraction = if (span > 0f) ((state.value - state.valueRange.start) / span).coerceIn(0f, 1f) else 0f
+                Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = .28f))) {
+                    Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(Color.White))
+                }
+            })
+        IconButton(onClick = { PlayerMute.muted.value = !muted }) {
             Icon(if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
                 if (muted) "Activar sonido" else "Silenciar", Modifier.size(26.dp),
                 tint = if (muted) Color(0xFFF44336) else Color(0xFF4CAF50))
