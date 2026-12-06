@@ -1,0 +1,66 @@
+[
+  {
+    "id": "tigre",
+    "name": "Radio Tigre 93.9 FM",
+    "subtitle": "Managua · 93.9 FM",
+    "category": "Nacionales",
+    "streamUrl": "https://stream.zeno.fm/muckqtmpfvatv",
+    "logoUrl": "https://static.mytuner.mobi/media/tvos_radios/260/radio-tigre-939-fm.36bffc5c.jpg"
+  },
+  {
+    "id": "viva",
+    "name": "Viva FM 98.3 FM",
+    "subtitle": "Managua · 98.3 FM",
+    "category": "Juvenil",
+    "streamUrl": "https://stream.zeno.fm/78a5h5mfgg8uv",
+    "logoUrl": "https://static.mytuner.mobi/media/tvos_radios/829/viva-fm-nicaragua.adf184b7.jpg"
+  },
+  {
+    "id": "nueva-ya",
+    "name": "La Nueva Radio YA",
+    "subtitle": "Managua · 600 AM",
+    "category": "Nacionales",
+    "streamUrl": "https://nuevaya.com.ni/radio.mp3",
+    "logoUrl": "https://static.mytuner.mobi/media/tvos_radios/368/la-nueva-radio-ya-600.6564c063.png"
+  },
+  {
+    "id": "nortena",
+    "name": "Radio Norteña Estelí",
+    "subtitle": "Estelí",
+    "category": "Nacionales",
+    "streamUrl": "https://stream.zeno.fm/04ab94yv1f9uv",
+    "logoUrl": "https://static.mytuner.mobi/media/tvos_radios/w3Gesctkb6.jpg"
+  },
+  {
+    "id": "clasica",
+    "name": "Clásica Nicaragua",
+    "subtitle": "Nicaragua",
+    "category": "Clásicos",
+    "streamUrl": "https://stream.zeno.fm/bpvd4phmns8uv",
+    "logoUrl": "https://static.mytuner.mobi/media/tvos_radios/LKRAMvRHLL.png"
+  },
+  {
+    "id": "tuani",
+    "name": "Radio La Tuani",
+    "subtitle": "Managua",
+    "category": "Juvenil",
+    "streamUrl": "https://server.multimediamb.com/9300/stream",
+    "logoUrl": "https://static.mytuner.mobi/media/tvos_radios/KArdnuqZLu.png"
+  },
+  {
+    "id": "futura",
+    "name": "Radio Futura 91.3 FM",
+    "subtitle": "Managua · 91.3 FM",
+    "category": "Juvenil",
+    "streamUrl": "https://stream.zeno.fm/iwmolyow6tivv",
+    "logoUrl": "https://static.mytuner.mobi/media/tvos_radios/502/radio-futura-913-fm-nicaragua.e772efc8.png"
+  },
+  {
+    "id": "fiesta",
+    "name": "Fiesta Latina 89.1 FM",
+    "subtitle": "Managua · 89.1 FM",
+    "category": "Latina",
+    "streamUrl": "https://radios.solumedia.com/6596/stream",
+    "logoUrl": "https://static.mytuner.mobi/media/tvos_radios/v4wkd6cncesh.png"
+  }
+]
