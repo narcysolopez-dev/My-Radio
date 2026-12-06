@@ -1,12 +1,16 @@
 package com.myradio.online
 
 import android.content.ComponentName
+import android.content.Intent
 import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
@@ -18,6 +22,8 @@ import com.google.common.util.concurrent.ListenableFuture
 
 class MainActivity : ComponentActivity() {
     private lateinit var stations: List<Station>
+    private lateinit var settings: AppSettings
+    private var alarmPending = false
     private var controller by mutableStateOf<MediaController?>(null)
     private var connection: ListenableFuture<MediaController>? = null
     private var current by mutableIntStateOf(0)
@@ -34,22 +40,44 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         volumeControlStream = AudioManager.STREAM_MUSIC
         stations = loadStations(this)
+        settings = AppSettings(this)
         val prefs = getSharedPreferences("radio", MODE_PRIVATE)
         current = stations.indexOfFirst { it.id == prefs.getString("station", "") }.coerceAtLeast(0)
+        handleIntent(intent)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Blue, background = Background,
-                surface = Panel, onSurface = Color.White, onBackground = Color.White)) {
+            val dark = when (settings.theme) {
+                THEME_DAY -> false
+                THEME_AUTO -> isSystemInDarkTheme()
+                else -> true
+            }
+            val palette = if (dark) NightPalette else DayPalette
+            LaunchedEffect(dark) {
+                val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            DisposableEffect(settings.clockMode) {
+                if (settings.clockMode) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+            }
+            val scheme = if (dark) darkColorScheme(primary = Blue, background = palette.background,
+                surface = palette.panel, onSurface = palette.text, onBackground = palette.text)
+            else lightColorScheme(primary = Blue, background = palette.background,
+                surface = palette.panel, onSurface = palette.text, onBackground = palette.text)
+            CompositionLocalProvider(LocalPalette provides palette) {
+            MaterialTheme(colorScheme = scheme) {
                 var favorites by remember {
                     mutableStateOf(prefs.getStringSet("favorites", emptySet()).orEmpty().toSet())
                 }
-                Surface(color = Background, contentColor = Color.White) {
-                    RadioScreen(stations, stations[current], playing, metadata, controller != null, favorites,
+                Surface(color = palette.background, contentColor = palette.text) {
+                    RadioScreen(stations, stations[current], playing, metadata, controller != null, favorites, settings,
                         onFavorite = { id ->
                             favorites = if (id in favorites) favorites - id else favorites + id
                             prefs.edit().putStringSet("favorites", favorites).apply()
                         },
                         onStation = { play(it) },
-                        onToggle = { if (playing) controller?.pause() else play(stations[current]) })
+                        onToggle = { if (playing) controller?.pause() else play(stations[current]) },
+                        onStartTimer = { minutes -> startTimer(minutes) })
                 }
                 failure?.let { message ->
                     AlertDialog(onDismissRequest = { failure = null }, title = { Text("Reproducción") },
@@ -60,7 +88,39 @@ class MainActivity : ComponentActivity() {
                         }, dismissButton = { TextButton(onClick = { failure = null }) { Text("Cerrar") } })
                 }
             }
+            }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** Si la app se abrió por la alarma, enciende la pantalla y reproduce la emisora elegida. */
+    private fun handleIntent(intent: Intent?) {
+        val received = intent ?: return
+        if (!received.getBooleanExtra(Alarms.EXTRA, false)) return
+        received.removeExtra(Alarms.EXTRA)
+        alarmPending = true
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
+        settings.onAlarmFired()
+        playAlarm()
+    }
+
+    private fun playAlarm() {
+        if (!alarmPending || controller == null) return
+        alarmPending = false
+        play(stations.firstOrNull { it.id == settings.alarmStation } ?: stations[current])
+    }
+
+    private fun startTimer(minutes: Int) {
+        play(stations.firstOrNull { it.id == settings.timerStation } ?: stations[current])
+        SleepTimer.setMinutes(minutes)
     }
 
     private fun play(station: Station) {
@@ -94,6 +154,7 @@ class MainActivity : ComponentActivity() {
             if (connection === future) {
                 try {
                     controller = future.get().also { it.addListener(listener); readPlayer(it) }
+                    playAlarm()
                 } catch (_: java.util.concurrent.ExecutionException) {
                     MediaController.releaseFuture(future)
                     connection = null

@@ -24,9 +24,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
@@ -40,7 +42,7 @@ import kotlin.math.roundToInt
 
 @Composable
 fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorite: Boolean, ready: Boolean,
-                   close: () -> Unit, toggle: () -> Unit, star: () -> Unit) {
+                   highlightClock: Boolean, close: () -> Unit, toggle: () -> Unit, star: () -> Unit) {
     val context = LocalContext.current
     var timerMenu by remember { mutableStateOf(false) }
     val deadline by SleepTimer.deadline.collectAsState()
@@ -64,8 +66,11 @@ fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorit
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).height(height).padding(horizontal = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(onClick = close) { Icon(Icons.Rounded.Close, "Minimizar", Modifier.size(30.dp)) }
-                Text(clock, fontSize = (width.value * .143f).coerceIn(40f, 72f).sp, maxLines = 1,
-                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                val clockSize = (width.value * .143f).coerceIn(40f, 72f)
+                Text(clock, fontSize = (if (highlightClock) clockSize else clockSize * .6f).sp, maxLines = 1,
+                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    color = if (highlightClock) Color.White else Color.White.copy(alpha = .65f),
+                    style = if (highlightClock) TextStyle(shadow = Shadow(Blue, blurRadius = 28f)) else TextStyle.Default)
                 Spacer(Modifier.weight(1f))
                 Logo(station, Modifier.size(minOf(width * .57f, height * .30f, 320.dp))
                     .shadow(15.dp, RoundedCornerShape(10.dp)))
@@ -85,7 +90,7 @@ fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorit
                                     tint = if (deadline > 0) Color(0xFFFFD54F) else Color.White)
                             }
                             DropdownMenu(timerMenu, onDismissRequest = { timerMenu = false }) {
-                                listOf(0, 15, 30, 45, 60).forEach { minutes ->
+                                listOf(0, 15, 30, 45, 60, 90).forEach { minutes ->
                                     DropdownMenuItem(text = { Text(if (minutes == 0) "Desactivar temporizador" else "$minutes minutos") },
                                         onClick = { SleepTimer.setMinutes(minutes); timerMenu = false })
                                 }

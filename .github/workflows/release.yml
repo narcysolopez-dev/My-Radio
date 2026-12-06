@@ -1,16 +1,8 @@
 name: Publicar APK
 
 on:
-  push:
-    tags:
-      - 'v*'
-      - '[0-9]+.[0-9]+*'
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Tag existente que se compilará y publicará (ej. 1.0 o v1.1)'
-        required: true
-        type: string
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -19,11 +11,11 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
+          ref: ${{ github.event.release.tag_name }}
 
       - uses: actions/setup-java@v4
         with:
@@ -31,14 +23,16 @@ jobs:
           java-version: '17'
 
       - name: Compilar APK
-        run: ./gradlew assembleDebug
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
 
-      - name: Preparar APK
+      - name: Renombrar APK
         run: mv app/build/outputs/apk/debug/app-debug.apk "My-Radio-${RELEASE_TAG}.apk"
 
-      - name: Adjuntar APK al Release
+      - name: Subir APK al Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: My-Radio-${{ env.RELEASE_TAG }}.apk
+          tag_name: ${{ github.event.release.tag_name }}
+          files: My-Radio-${{ github.event.release.tag_name }}.apk
           fail_on_unmatched_files: true

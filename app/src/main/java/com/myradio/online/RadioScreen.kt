@@ -30,9 +30,6 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.res.painterResource
 
 val Blue = Color(0xFF1E88E5)
-val Background = Color(0xFF181818)
-val Panel = Color(0xFF242528)
-private val Card = Color(0xFF343537)
 private val Coral = Color(0xFFEF6467)
 private enum class Tab(val label: String, val icon: ImageVector) {
     Stations("Emisoras", Icons.Rounded.Home), Favorites("Favoritos", Icons.Rounded.Star),
@@ -48,8 +45,9 @@ fun Logo(station: Station, modifier: Modifier) {
 
 @Composable
 fun RadioScreen(stations: List<Station>, station: Station, playing: Boolean, metadata: String,
-                ready: Boolean, favorites: Set<String>, onFavorite: (String) -> Unit,
-                onStation: (Station) -> Unit, onToggle: () -> Unit) {
+                ready: Boolean, favorites: Set<String>, settings: AppSettings, onFavorite: (String) -> Unit,
+                onStation: (Station) -> Unit, onToggle: () -> Unit, onStartTimer: (Int) -> Unit) {
+    val palette = LocalPalette.current
     var tab by rememberSaveable { mutableStateOf(Tab.Stations) }
     var list by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -59,31 +57,29 @@ fun RadioScreen(stations: List<Station>, station: Station, playing: Boolean, met
     val favorite = station.id in favorites
     BackHandler(expanded) { expanded = false }
     if (expanded) {
-        ExpandedPlayer(station, playing, metadata, favorite, ready, { expanded = false }, onToggle, { onFavorite(station.id) })
+        CompositionLocalProvider(LocalContentColor provides Color.White) {
+            ExpandedPlayer(station, playing, metadata, favorite, ready, settings.clockMode,
+                { expanded = false }, onToggle, { onFavorite(station.id) })
+        }
         return
     }
-    Column(Modifier.fillMaxSize().background(Background).safeDrawingPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding().imePadding()) {
         if (tab == Tab.Settings) {
-            Column(Modifier.weight(1f).padding(20.dp)) {
-                Text("Ajustes", style = MaterialTheme.typography.headlineMedium)
-                Spacer(Modifier.height(22.dp))
-                Text("My Radio", fontWeight = FontWeight.Bold)
-                Text("Versión 1.0", color = Color.LightGray)
-            }
+            SettingsScreen(stations, settings, onStartTimer, Modifier.weight(1f).fillMaxWidth())
         } else {
-            Row(Modifier.fillMaxWidth().background(Panel).padding(horizontal = 10.dp, vertical = 12.dp),
+            Row(Modifier.fillMaxWidth().background(palette.panel).padding(horizontal = 10.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).height(46.dp).border(1.dp, Color.Gray, CircleShape).padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Search, null, tint = Color.LightGray)
+                    Icon(Icons.Rounded.Search, null, tint = palette.secondary)
                     Spacer(Modifier.width(8.dp))
                     BasicTextField(query, { query = it }, Modifier.weight(1f), singleLine = true,
-                        textStyle = TextStyle(color = Color.White, fontSize = 16.sp), cursorBrush = SolidColor(Blue),
-                        decorationBox = { input -> Box { if (query.isEmpty()) Text("Buscar emisora", color = Color.LightGray); input() } })
+                        textStyle = TextStyle(color = palette.text, fontSize = 16.sp), cursorBrush = SolidColor(Blue),
+                        decorationBox = { input -> Box { if (query.isEmpty()) Text("Buscar emisora", color = palette.secondary); input() } })
                     if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Borrar búsqueda") }
                 }
                 Spacer(Modifier.width(8.dp))
-                IconButton(onClick = { list = !list }, modifier = Modifier.border(1.dp, Card, RoundedCornerShape(10.dp))) {
+                IconButton(onClick = { list = !list }, modifier = Modifier.border(1.dp, palette.card, RoundedCornerShape(10.dp))) {
                     Icon(if (list) Icons.Rounded.GridView else Icons.AutoMirrored.Rounded.ViewList, if (list) "Ver cuadrícula" else "Ver lista")
                 }
             }
@@ -110,13 +106,13 @@ fun RadioScreen(stations: List<Station>, station: Station, playing: Boolean, met
                     state = gridState, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(visible, key = { it.id }) { item ->
-                        val tile = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(Card)
+                        val tile = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(palette.card)
                             .clickable(enabled = ready) { onStation(item) }.padding(4.dp)
                         if (list) Row(tile, verticalAlignment = Alignment.CenterVertically) {
                             Logo(item, Modifier.size(56.dp))
                             Column(Modifier.padding(start = 12.dp)) {
                                 Text(item.name, fontWeight = FontWeight.Bold)
-                                Text(item.subtitle, color = Color.LightGray)
+                                Text(item.subtitle, color = palette.secondary)
                             }
                         } else Column(tile, horizontalAlignment = Alignment.CenterHorizontally) {
                             Logo(item, Modifier.fillMaxWidth().aspectRatio(1f))
@@ -127,15 +123,17 @@ fun RadioScreen(stations: List<Station>, station: Station, playing: Boolean, met
                 }
             }
         }
-        MiniPlayer(station, metadata, playing, favorite, ready, { expanded = true }, onToggle, { onFavorite(station.id) })
-        Row(Modifier.fillMaxWidth().background(Color(0xFF191A1C)).padding(vertical = 5.dp)) {
+        CompositionLocalProvider(LocalContentColor provides Color.White) {
+            MiniPlayer(station, metadata, playing, favorite, ready, { expanded = true }, onToggle, { onFavorite(station.id) })
+        }
+        Row(Modifier.fillMaxWidth().background(palette.bar).padding(vertical = 5.dp)) {
             Tab.entries.forEach { item ->
                 val active = tab == item
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { tab = item }.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(44.dp, 31.dp).background(if (active) Coral else Panel, RoundedCornerShape(9.dp)),
-                        contentAlignment = Alignment.Center) { Icon(item.icon, null, tint = if (active) Color.White else Color.LightGray) }
-                    Text(item.label, color = if (active) Coral else Color.LightGray, fontSize = 12.sp)
+                    Box(Modifier.size(44.dp, 31.dp).background(if (active) Coral else palette.panel, RoundedCornerShape(9.dp)),
+                        contentAlignment = Alignment.Center) { Icon(item.icon, null, tint = if (active) Color.White else palette.secondary) }
+                    Text(item.label, color = if (active) Coral else palette.secondary, fontSize = 12.sp)
                 }
             }
         }

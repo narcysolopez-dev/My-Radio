@@ -40,7 +40,7 @@ class RadioService : MediaSessionService() {
             SleepTimer.deadline.collectLatest { end ->
                 if (end > 0) {
                     delay((end - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
-                    player.pause()
+                    player.stop()
                     SleepTimer.setMinutes(0)
                 }
             }
