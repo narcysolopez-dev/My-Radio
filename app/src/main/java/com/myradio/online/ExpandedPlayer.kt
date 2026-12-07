@@ -76,7 +76,7 @@ fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorit
                 .verticalScroll(rememberScrollState())
                 // Inside the scroll area: claim downward drags, leave upward scrolling to it.
                 .pointerInput(Unit) {
-                    val threshold = 70.dp.toPx()
+                    val threshold = 50.dp.toPx()
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         var totalDragY = 0f
