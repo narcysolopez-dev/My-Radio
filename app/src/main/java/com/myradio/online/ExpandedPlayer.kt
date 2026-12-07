@@ -3,6 +3,12 @@ package com.myradio.online
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.verticalDrag
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
@@ -43,6 +49,7 @@ import kotlin.math.roundToInt
 fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorite: Boolean, ready: Boolean,
                    highlightClock: Boolean, close: () -> Unit, toggle: () -> Unit, star: () -> Unit) {
     val context = LocalContext.current
+    val onDismiss by rememberUpdatedState(close)
     var timerMenu by remember { mutableStateOf(false) }
     val deadline by SleepTimer.deadline.collectAsState()
     val clock by produceState(initialValue = "") {
@@ -65,7 +72,28 @@ fun ExpandedPlayer(station: Station, playing: Boolean, metadata: String, favorit
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
             val width = maxWidth
             val height = maxHeight.coerceAtLeast(575.dp)
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).height(height).padding(horizontal = 12.dp),
+            Column(Modifier.fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                // Inside the scroll area: claim downward drags, leave upward scrolling to it.
+                .pointerInput(Unit) {
+                    val threshold = 70.dp.toPx()
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var totalDragY = 0f
+                        val start = awaitVerticalTouchSlopOrCancellation(down.id) { change, overSlop ->
+                            if (overSlop > 0f) {
+                                totalDragY = viewConfiguration.touchSlop + overSlop
+                                change.consume()
+                            }
+                        } ?: return@awaitEachGesture
+                        val released = verticalDrag(start.id) { change ->
+                            totalDragY += change.positionChange().y
+                            change.consume()
+                        }
+                        if (released && totalDragY > threshold) onDismiss()
+                    }
+                }
+                .height(height).padding(horizontal = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(onClick = close) { Icon(Icons.Rounded.Close, "Minimizar", Modifier.size(30.dp)) }
                 if (highlightClock) {
